@@ -105,8 +105,12 @@ class BannerResource extends Resource
                 TextColumn::make('placement')
                     ->label('Posisi')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => $state === 'welcome' ? 'Halaman login' : 'Beranda')
-                    ->color(fn (string $state): string => $state === 'welcome' ? 'info' : 'success'),
+                    ->formatStateUsing(fn (string $state): string => Banner::SHORT_PLACEMENTS[$state] ?? $state)
+                    ->color(fn (string $state): string => match ($state) {
+                        'welcome' => 'info',
+                        'home_info' => 'warning',
+                        default => 'success',
+                    }),
                 TextColumn::make('period')
                     ->label('Periode')
                     ->state(fn (Banner $r): string => match (true) {

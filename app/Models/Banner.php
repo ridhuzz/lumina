@@ -23,13 +23,22 @@ class Banner extends Model
 
     public const PLACEMENTS = [
         'welcome' => 'Halaman login (sebelum masuk)',
-        'home' => 'Beranda (setelah masuk)',
+        'home' => 'Beranda atas (di atas Menu Utama)',
+        'home_info' => 'Beranda bawah (info, di bawah NFC Pay)',
+    ];
+
+    /** Nama singkat posisi, untuk tabel admin. */
+    public const SHORT_PLACEMENTS = [
+        'welcome' => 'Halaman login',
+        'home' => 'Beranda atas',
+        'home_info' => 'Beranda bawah',
     ];
 
     /** Ukuran gambar yang disarankan per posisi. */
     public const SIZES = [
         'welcome' => '1200 × 500 px (rasio 12:5)',
         'home' => '1200 × 240 px (rasio 5:1)',
+        'home_info' => '1200 × 400 px (rasio 3:1)',
     ];
 
     protected function casts(): array

@@ -37,6 +37,13 @@ class BannerTest extends TestCase
         $this->assertStringStartsWith("banners/{$welcome[0]->id}/image?v=", $res->json('data.0.image'));
 
         $this->getJson('/api/banners?placement=home')->assertOk()->assertJsonCount(2, 'data');
+        // Posisi "Beranda bawah" terpisah dari "Beranda atas"; kosong sampai admin mengisinya.
+        $this->getJson('/api/banners?placement=home_info')->assertOk()->assertJsonCount(0, 'data');
+        Banner::create([
+            'placement' => 'home_info', 'title' => 'Info', 'image_path' => 'banners/info.png', 'is_active' => true,
+        ]);
+        $this->getJson('/api/banners?placement=home_info')->assertOk()->assertJsonPath('data.0.title', 'Info');
+        $this->getJson('/api/banners?placement=home')->assertOk()->assertJsonCount(2, 'data');
         $this->getJson('/api/banners?placement=lain')->assertUnprocessable();
     }
 
