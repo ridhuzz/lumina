@@ -46,6 +46,7 @@ class BrandSettings extends Page
             'app_name' => Setting::appName(),
             'company_name' => Setting::get('company_name'),
             'logo_path' => Setting::logoPath(),
+            'logo_white_path' => Setting::logoPath('logo_white_path'),
         ]);
     }
 
@@ -69,16 +70,26 @@ class BrandSettings extends Page
                             ->helperText('Mis. "PT Lumina Digital". Tampil di halaman Akun dan kaki e-statement.')
                             ->maxLength(80),
                         FileUpload::make('logo_path')
-                            ->label('Logo (opsional)')
+                            ->label('Logo berwarna (opsional)')
                             ->image()
                             ->disk(Setting::DISK)
                             ->directory(Setting::LOGO_DIRECTORY)
                             ->visibility('private')
                             ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
                             ->maxSize(Setting::LOGO_MAX_KB)
-                            ->helperText('PNG/JPG/WEBP persegi, maks. 1 MB, disarankan 512 × 512 px. '
-                                .'Kosongkan untuk memakai logo bawaan.')
-                            ->columnSpanFull(),
+                            ->helperText('Untuk latar terang: halaman depan, login, dan layar pembuka aplikasi. '
+                                .'PNG/JPG/WEBP, maks. 1 MB, boleh persegi atau melebar (mis. 600 × 200 px). '
+                                .'Kosongkan untuk memakai logo bawaan.'),
+                        FileUpload::make('logo_white_path')
+                            ->label('Logo putih (opsional)')
+                            ->image()
+                            ->disk(Setting::DISK)
+                            ->directory(Setting::LOGO_DIRECTORY)
+                            ->visibility('private')
+                            ->acceptedFileTypes(['image/png', 'image/webp'])
+                            ->maxSize(Setting::LOGO_MAX_KB)
+                            ->helperText('Untuk latar biru: header aplikasi setelah login. PNG/WEBP latar transparan dengan logo berwarna putih, '
+                                .'maks. 1 MB. Pratinjaunya tidak terlihat di latar putih, itu wajar. Kosongkan untuk memakai logo berwarna.'),
                     ]),
             ]);
     }
@@ -101,7 +112,7 @@ class BrandSettings extends Page
     {
         $data = $this->form->getState();
         $oldName = Setting::appName();
-        $oldLogo = Setting::get('logo_path');
+        $oldLogos = ['logo_path' => Setting::get('logo_path'), 'logo_white_path' => Setting::get('logo_white_path')];
         $newName = trim($data['app_name']);
 
         DB::transaction(function () use ($data, $oldName, $newName) {
@@ -109,6 +120,7 @@ class BrandSettings extends Page
                 'app_name' => $newName,
                 'company_name' => trim((string) ($data['company_name'] ?? '')) ?: null,
                 'logo_path' => $data['logo_path'] ?: null,
+                'logo_white_path' => ($data['logo_white_path'] ?? null) ?: null,
             ]);
 
             // Penerima "sesama bank" ikut berganti nama agar transfer internal tetap dikenali.
@@ -117,8 +129,11 @@ class BrandSettings extends Page
             }
         });
 
-        if ($oldLogo && $oldLogo !== ($data['logo_path'] ?? null)) {
-            Storage::disk(Setting::DISK)->delete($oldLogo);
+        // Logo yang diganti atau dihapus: file lamanya ikut dibuang.
+        foreach ($oldLogos as $key => $old) {
+            if ($old && $old !== ($data[$key] ?? null)) {
+                Storage::disk(Setting::DISK)->delete($old);
+            }
         }
 
         Notification::make()->success()->title('Identitas aplikasi tersimpan')->send();

@@ -28,9 +28,10 @@ class BrandSettingsTest extends TestCase
     {
         $this->getJson('/api/app-config')
             ->assertOk()
-            ->assertExactJson(['data' => ['name' => 'Lumina', 'company' => 'Lumina Digital', 'logo' => null]]);
+            ->assertExactJson(['data' => ['name' => 'Lumina', 'company' => 'Lumina Digital', 'logo' => null, 'logo_white' => null]]);
 
         $this->get('/api/app-config/logo')->assertNotFound();
+        $this->get('/api/app-config/logo-white')->assertNotFound();
     }
 
     public function test_admin_mengganti_nama_dan_logo(): void
@@ -67,6 +68,41 @@ class BrandSettingsTest extends TestCase
             ->assertHasNoFormErrors();
         Storage::disk('local')->assertMissing($logo);
         $this->getJson('/api/app-config')->assertJsonPath('data.logo', null);
+    }
+
+    public function test_admin_mengunggah_logo_putih_terpisah(): void
+    {
+        $this->actingAs(User::where('is_admin', true)->firstOrFail());
+
+        Livewire::test(BrandSettings::class)
+            ->fillForm([
+                'logo_path' => UploadedFile::fake()->image('warna.png', 600, 200),
+                'logo_white_path' => UploadedFile::fake()->image('putih.png', 600, 200),
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $color = Setting::get('logo_path');
+        $white = Setting::get('logo_white_path');
+        $this->assertNotSame($color, $white);
+        Storage::disk('local')->assertExists($white);
+
+        $res = $this->getJson('/api/app-config')->assertOk();
+        $this->assertStringStartsWith('app-config/logo?v=', $res->json('data.logo'));
+        $this->assertStringStartsWith('app-config/logo-white?v=', $res->json('data.logo_white'));
+        $this->get('/api/app-config/logo-white')->assertOk()->assertHeader('Content-Type', 'image/png');
+
+        // Hanya logo putih yang dihapus: logo berwarna tetap ada.
+        Livewire::test(BrandSettings::class)
+            ->fillForm(['logo_white_path' => null])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        Storage::disk('local')->assertMissing($white);
+        Storage::disk('local')->assertExists($color);
+        $res = $this->getJson('/api/app-config')->assertOk();
+        $this->assertNull($res->json('data.logo_white'));
+        $this->assertNotNull($res->json('data.logo'));
+        $this->get('/api/app-config/logo-white')->assertNotFound();
     }
 
     public function test_nama_wajib_diisi(): void

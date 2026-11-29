@@ -15,12 +15,15 @@ class AppConfigController extends Controller
     public function show(): JsonResponse
     {
         $version = Setting::logoVersion();
+        $white = Setting::logoVersion('logo_white_path');
 
         return response()->json([
             'data' => [
                 'name' => Setting::appName(),
                 'company' => Setting::companyName(),
                 'logo' => $version ? "app-config/logo?v={$version}" : null, // relatif terhadap base URL API
+                // Versi putih untuk latar biru; null = aplikasi memakai logo berwarna.
+                'logo_white' => $white ? "app-config/logo-white?v={$white}" : null,
             ],
         ]);
     }
@@ -28,7 +31,17 @@ class AppConfigController extends Controller
     /** GET /api/app-config/logo */
     public function logo(): StreamedResponse
     {
-        $path = Setting::logoPath();
+        return $this->serve(Setting::logoPath());
+    }
+
+    /** GET /api/app-config/logo-white */
+    public function logoWhite(): StreamedResponse
+    {
+        return $this->serve(Setting::logoPath('logo_white_path'));
+    }
+
+    private function serve(?string $path): StreamedResponse
+    {
         abort_unless($path, 404);
 
         return Storage::disk(Setting::DISK)->response($path, null, [

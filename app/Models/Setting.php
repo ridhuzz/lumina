@@ -31,6 +31,7 @@ class Setting extends Model
         'app_name' => 'Lumina',
         'company_name' => 'Lumina Digital',
         'logo_path' => null,
+        'logo_white_path' => null,
     ];
 
     /** @return array<string, ?string> */
@@ -70,17 +71,22 @@ class Setting extends Model
         return trim((string) static::get('company_name')) ?: static::appName();
     }
 
-    public static function logoPath(): ?string
+    /**
+     * Path logo di disk; null bila belum diunggah atau filenya hilang.
+     * $key: 'logo_path' (berwarna, untuk latar terang) atau 'logo_white_path'
+     * (putih, untuk latar biru).
+     */
+    public static function logoPath(string $key = 'logo_path'): ?string
     {
-        $path = static::get('logo_path');
+        $path = static::get($key);
 
         return $path && Storage::disk(self::DISK)->exists($path) ? $path : null;
     }
 
     /** Versi untuk cache-busting URL logo (berubah tiap logo diganti). */
-    public static function logoVersion(): ?string
+    public static function logoVersion(string $key = 'logo_path'): ?string
     {
-        $path = static::logoPath();
+        $path = static::logoPath($key);
 
         return $path ? substr(md5($path), 0, 8) : null;
     }

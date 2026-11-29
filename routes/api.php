@@ -24,6 +24,7 @@ Route::post('/auth/login', [AuthController::class, 'login'])->middleware('thrott
 Route::middleware('throttle:120,1')->group(function () {
     Route::get('/app-config', [AppConfigController::class, 'show']);
     Route::get('/app-config/logo', [AppConfigController::class, 'logo']);
+    Route::get('/app-config/logo-white', [AppConfigController::class, 'logoWhite']);
 
     Route::get('/banners', [BannerController::class, 'index']);
     Route::get('/banners/{id}/image', [BannerController::class, 'image'])->whereNumber('id');
