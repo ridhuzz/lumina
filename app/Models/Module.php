@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
  * Modul "Menu Utama" di beranda aplikasi: ikon, nama, dan ID modul.
  * Modul nonaktif tetap tampil, tetapi tidak bisa dibuka.
  */
-#[Fillable(['code', 'name', 'icon', 'icon_path', 'badge', 'sort_order', 'is_active'])]
+#[Fillable(['code', 'name', 'name_en', 'icon', 'icon_path', 'badge', 'badge_en', 'sort_order', 'is_active'])]
 class Module extends Model
 {
     public const DISK = 'local';
@@ -153,15 +153,26 @@ class Module extends Model
             : null;
     }
 
+    /**
+     * Nilai kolom sesuai bahasa permintaan (header Accept-Language): versi
+     * English bila diisi dan aplikasi berbahasa English, selain itu Indonesia.
+     */
+    public function localized(string $column): ?string
+    {
+        $en = $this->getAttribute($column.'_en');
+
+        return app()->getLocale() === 'en' && filled($en) ? $en : $this->getAttribute($column);
+    }
+
     /** Bentuk untuk aplikasi (GET /api/menu). */
     public function toMenuItem(): array
     {
         return [
             'id' => $this->code,
-            'label' => $this->name,
+            'label' => $this->localized('name'),
             'icon' => $this->icon,
             'icon_url' => $this->iconUrlPath(),
-            'badge' => $this->badge,
+            'badge' => $this->localized('badge'),
             'active' => $this->is_active,
             // Untuk aplikasi versi lama yang masih membaca dua kolom ini.
             'route' => '/'.$this->code,

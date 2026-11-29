@@ -57,6 +57,10 @@ class ModuleResource extends Resource
                     ->helperText('Tampil di bawah ikon.')
                     ->required()
                     ->maxLength(40),
+                TextInput::make('name_en')
+                    ->label('Nama modul (English)')
+                    ->helperText('Opsional. Dipakai saat aplikasi berbahasa English; kosong = nama di atas.')
+                    ->maxLength(40),
                 Select::make('icon')
                     ->label('Ikon bawaan')
                     ->helperText('Dipakai bila tidak ada ikon unggahan.')
@@ -80,6 +84,10 @@ class ModuleResource extends Resource
                 TextInput::make('badge')
                     ->label('Label kecil (opsional)')
                     ->helperText('Mis. BARU.')
+                    ->maxLength(12),
+                TextInput::make('badge_en')
+                    ->label('Label kecil (English, opsional)')
+                    ->helperText('Mis. NEW. Kosong = label di atas.')
                     ->maxLength(12),
                 TextInput::make('sort_order')
                     ->label('Urutan')

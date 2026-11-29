@@ -68,6 +68,10 @@ class FrontModuleResource extends Resource
                     ->helperText('Tampil di bawah ikon. Tulis {app} untuk nama aplikasi, mis. "{app} Life".')
                     ->required()
                     ->maxLength(40),
+                TextInput::make('name_en')
+                    ->label('Nama modul (English)')
+                    ->helperText('Opsional. Dipakai saat aplikasi berbahasa English; kosong = nama di atas. {app} juga berlaku.')
+                    ->maxLength(40),
                 Select::make('icon')
                     ->label('Ikon bawaan')
                     ->helperText('Dipakai bila tidak ada ikon unggahan.')

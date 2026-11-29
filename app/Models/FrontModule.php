@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Storage;
  * tombol Login dan kartu "Layanan Lain" di bawahnya. Modul nonaktif tidak
  * tampil di aplikasi.
  */
-#[Fillable(['section', 'code', 'name', 'icon', 'icon_path', 'sort_order', 'is_active'])]
+#[Fillable(['section', 'code', 'name', 'name_en', 'icon', 'icon_path', 'sort_order', 'is_active'])]
 class FrontModule extends Model
 {
     public const DISK = Module::DISK;
@@ -84,7 +84,7 @@ class FrontModule extends Model
     {
         return [
             'id' => $this->code,
-            'label' => $this->name,
+            'label' => app()->getLocale() === 'en' && filled($this->name_en) ? $this->name_en : $this->name,
             'icon' => $this->icon,
             'icon_url' => $this->iconUrlPath(),
         ];

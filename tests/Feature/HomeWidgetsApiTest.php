@@ -21,6 +21,8 @@ class HomeWidgetsApiTest extends TestCase
     {
         parent::setUp();
         $this->seed();
+        // Request test Laravel membawa en-US; tes ini memeriksa teks Indonesia.
+        $this->withHeader('Accept-Language', 'id');
     }
 
     private function asCustomer(): void
