@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\AppConfigController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BannerController;
+use App\Http\Controllers\Api\FrontModuleController;
 use App\Http\Controllers\Api\HomeWidgetsController;
 use App\Http\Controllers\Api\ModuleIconController;
 use App\Http\Controllers\Api\StatementController;
@@ -29,6 +30,10 @@ Route::middleware('throttle:120,1')->group(function () {
 
     // Ikon unggahan modul Menu Utama.
     Route::get('/modules/{id}/icon', ModuleIconController::class)->whereNumber('id');
+
+    // Modul halaman depan (akses cepat & Layanan Lain) dan ikon unggahannya.
+    Route::get('/front-menu', [FrontModuleController::class, 'index']);
+    Route::get('/front-modules/{id}/icon', [FrontModuleController::class, 'icon'])->whereNumber('id');
 });
 
 Route::middleware('auth:sanctum')->group(function () {

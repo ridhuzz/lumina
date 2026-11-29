@@ -83,15 +83,15 @@ class Module extends Model
      * ICON_SIZE × ICON_SIZE. Gambar dimuat utuh (tidak dipotong), di tengah,
      * sisanya transparan. Mengembalikan path di disk DISK.
      */
-    public static function storeIcon(UploadedFile $file): string
+    public static function storeIcon(UploadedFile $file, string $directory = self::DIRECTORY): string
     {
         $png = self::normalizeIcon((string) $file->get());
         if ($png === null) {
             // GD tidak tersedia / format tak terbaca: simpan apa adanya.
-            return $file->store(self::DIRECTORY, self::DISK);
+            return $file->store($directory, self::DISK);
         }
 
-        $path = self::DIRECTORY.'/'.Str::ulid().'.png';
+        $path = $directory.'/'.Str::ulid().'.png';
         Storage::disk(self::DISK)->put($path, $png);
 
         return $path;
