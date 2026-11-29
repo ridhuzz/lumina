@@ -16,9 +16,11 @@ class ManageModules extends ManageRecords
         return [
             CreateAction::make()
                 ->label('Tambah modul')
-                // Modul baru ditaruh paling akhir.
+                // Urutan kosong = ditaruh paling akhir.
                 ->mutateDataUsing(function (array $data): array {
-                    $data['sort_order'] = (int) Module::max('sort_order') + 1;
+                    if (($data['sort_order'] ?? null) === null || $data['sort_order'] === '') {
+                        $data['sort_order'] = (int) Module::max('sort_order') + 1;
+                    }
 
                     return $data;
                 }),

@@ -2,10 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\Modules\Pages\ManageModules;
 use App\Models\Account;
 use App\Models\Module;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 /** Endpoint tambahan aplikasi Kiki & biaya transfer antarbank. */
@@ -39,11 +43,17 @@ class HomeWidgetsApiTest extends TestCase
     {
         $this->asCustomer();
 
-        $this->getJson('/api/menu')->assertOk()
-            ->assertJsonCount(12)
+        $menu = $this->getJson('/api/menu')->assertOk()
+            ->assertJsonCount(13)
             ->assertJsonPath('0.id', 'transfer')
+            ->assertJsonPath('0.icon_url', null)
             ->assertJsonFragment(['id' => 'transfer', 'active' => true])
-            ->assertJsonFragment(['id' => 'payment', 'badge' => 'BARU', 'active' => false]);
+            ->assertJsonFragment(['id' => 'payment', 'badge' => 'BARU', 'active' => false])
+            ->json();
+        // e-Statement jadi shortcut aktif, tepat setelah Mutasi.
+        $ids = array_column($menu, 'id');
+        $this->assertSame(array_search('history', $ids) + 1, array_search('statement', $ids));
+        $this->assertTrue($menu[array_search('statement', $ids)]['active']);
 
         $this->getJson('/api/rates')->assertOk()
             ->assertJsonCount(4, 'items')
@@ -64,10 +74,80 @@ class HomeWidgetsApiTest extends TestCase
         Module::create(['code' => 'promo', 'name' => 'Promo', 'icon' => 'more', 'sort_order' => 99]);
 
         $menu = $this->getJson('/api/menu')->assertOk()->json();
-        $this->assertCount(13, $menu);
+        $this->assertCount(14, $menu);
         $this->assertSame(['invest', 'Investasi Online', true], [$menu[0]['id'], $menu[0]['label'], $menu[0]['active']]);
         // Modul baru default nonaktif: tampil, tidak bisa dibuka.
         $this->assertSame(['promo', false], [end($menu)['id'], end($menu)['active']]);
+    }
+
+    public function test_admin_mengatur_urutan_modul(): void
+    {
+        $this->actingAs(User::where('is_admin', true)->firstOrFail());
+
+        // Urutan diisi: tampil paling depan.
+        Livewire::test(ManageModules::class)
+            ->callAction('create', data: [
+                'code' => 'zakat', 'name' => 'Zakat', 'icon' => 'payment', 'sort_order' => 0,
+            ])
+            ->assertHasNoFormErrors();
+        // Urutan dikosongkan: ditaruh paling akhir.
+        Livewire::test(ManageModules::class)
+            ->callAction('create', data: [
+                'code' => 'kurban', 'name' => 'Kurban', 'icon' => 'payment', 'sort_order' => null,
+            ])
+            ->assertHasNoFormErrors();
+        // ID modul harus unik.
+        Livewire::test(ManageModules::class)
+            ->callAction('create', data: ['code' => 'transfer', 'name' => 'X', 'icon' => 'transfer'])
+            ->assertHasFormErrors(['code' => 'unique']);
+
+        $this->asCustomer();
+        $ids = array_column($this->getJson('/api/menu')->assertOk()->json(), 'id');
+        $this->assertSame('zakat', $ids[0]);
+        $this->assertSame('transfer', $ids[1]);
+        $this->assertSame('kurban', end($ids));
+    }
+
+    public function test_admin_unggah_dan_hapus_ikon_modul(): void
+    {
+        $this->actingAs(User::where('is_admin', true)->firstOrFail());
+        $module = Module::where('code', 'invest')->firstOrFail();
+
+        Livewire::test(ManageModules::class)
+            ->callTableAction('edit', $module, data: [
+                'icon_path' => UploadedFile::fake()->image('ikon.png', 300, 120),
+            ])
+            ->assertHasNoTableActionErrors();
+        $module->refresh();
+        $this->assertNotNull($module->icon_path);
+        Storage::disk(Module::DISK)->assertExists($module->icon_path);
+        // Ukuran apa pun diseragamkan jadi PNG persegi.
+        $info = getimagesizefromstring(Storage::disk(Module::DISK)->get($module->icon_path));
+        $this->assertSame([Module::ICON_SIZE, Module::ICON_SIZE, IMAGETYPE_PNG], array_slice($info, 0, 3));
+
+        // Menu mengirim path ikon; ikonnya bisa diambil tanpa login.
+        $this->asCustomer();
+        $item = collect($this->getJson('/api/menu')->json())->firstWhere('id', 'invest');
+        $this->assertStringStartsWith("modules/{$module->id}/icon?v=", $item['icon_url']);
+        $this->app['auth']->forgetGuards();
+        $this->get('/api/'.$item['icon_url'])->assertOk()->assertHeader('Content-Type', 'image/png');
+
+        // Bukan gambar ditolak.
+        $this->actingAs(User::where('is_admin', true)->firstOrFail());
+        Livewire::test(ManageModules::class)
+            ->callTableAction('edit', $module, data: [
+                'icon_path' => UploadedFile::fake()->create('ikon.pdf', 10, 'application/pdf'),
+            ])
+            ->assertHasTableActionErrors(['icon_path']);
+
+        // Ikon dihapus: file ikut terhapus, aplikasi kembali ke ikon bawaan.
+        $old = $module->icon_path;
+        Livewire::test(ManageModules::class)
+            ->callTableAction('edit', $module, data: ['icon_path' => null])
+            ->assertHasNoTableActionErrors();
+        $this->assertNull($module->refresh()->icon_path);
+        Storage::disk(Module::DISK)->assertMissing($old);
+        $this->get("/api/modules/{$module->id}/icon")->assertNotFound();
     }
 
     public function test_admin_bisa_membuka_halaman_modul(): void

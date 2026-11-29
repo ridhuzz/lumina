@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\AppConfigController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BannerController;
 use App\Http\Controllers\Api\HomeWidgetsController;
+use App\Http\Controllers\Api\ModuleIconController;
 use App\Http\Controllers\Api\StatementController;
 use App\Http\Controllers\Api\TransferController;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +26,9 @@ Route::middleware('throttle:120,1')->group(function () {
 
     Route::get('/banners', [BannerController::class, 'index']);
     Route::get('/banners/{id}/image', [BannerController::class, 'image'])->whereNumber('id');
+
+    // Ikon unggahan modul Menu Utama.
+    Route::get('/modules/{id}/icon', ModuleIconController::class)->whereNumber('id');
 });
 
 Route::middleware('auth:sanctum')->group(function () {
