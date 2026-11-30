@@ -35,7 +35,7 @@ class BannerController extends Controller
     /** GET /api/banners/{id}/image — hanya banner yang sedang tayang. */
     public function image(int $id): StreamedResponse
     {
-        $banner = Banner::query()->live()->find($id);
+        $banner = Banner::anyApp()->live()->find($id);
         abort_unless($banner && Storage::disk(Banner::DISK)->exists($banner->image_path), 404);
 
         return Storage::disk(Banner::DISK)->response($banner->image_path, null, [

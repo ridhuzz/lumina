@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Middleware\RestoreAuthorizationHeader;
+use App\Http\Middleware\SetAppFromHeader;
+use App\Http\Middleware\SetLocaleFromHeader;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,8 +19,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Pesan API ikut bahasa aplikasi (header Accept-Language).
         // Token cadangan X-Authorization bila server membuang header Authorization.
         $middleware->api(prepend: [
-            \App\Http\Middleware\RestoreAuthorizationHeader::class,
-            \App\Http\Middleware\SetLocaleFromHeader::class,
+            RestoreAuthorizationHeader::class,
+            SetLocaleFromHeader::class,
+            // Aplikasi mana yang meminta (header X-App): Lumina atau JAMO.
+            SetAppFromHeader::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

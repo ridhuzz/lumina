@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Users\RelationManagers;
 
 use App\Models\Setting;
+use App\Support\CurrentApp;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -28,7 +29,7 @@ class PayeesRelationManager extends RelationManager
     /** @return array<string, string> */
     public static function banks(): array
     {
-        $names = [Setting::appName(), ...self::OTHER_BANKS];
+        $names = [Setting::appName(CurrentApp::DEFAULT), ...self::OTHER_BANKS];
 
         return array_combine($names, $names);
     }

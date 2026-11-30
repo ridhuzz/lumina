@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Account;
 use App\Models\Module;
 use App\Models\Setting;
+use App\Support\CurrentApp;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -99,7 +100,7 @@ class HomeWidgetsController extends Controller
 
         $user = $request->user();
 
-        if ($data['bank'] === Setting::appName()) {
+        if ($data['bank'] === Setting::appName(CurrentApp::DEFAULT)) {
             $account = Account::with('user')->where('number', $data['number'])->first();
 
             if (! $account) {

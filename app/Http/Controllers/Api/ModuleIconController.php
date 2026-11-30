@@ -15,7 +15,7 @@ class ModuleIconController extends Controller
 {
     public function __invoke(int $id): StreamedResponse
     {
-        $module = Module::find($id);
+        $module = Module::anyApp()->find($id);
         abort_unless(
             $module && $module->icon_path && Storage::disk(Module::DISK)->exists($module->icon_path),
             404

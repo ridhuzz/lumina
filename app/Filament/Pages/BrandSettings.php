@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Models\Payee;
 use App\Models\Setting;
+use App\Support\CurrentApp;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
@@ -39,6 +40,14 @@ class BrandSettings extends Page
 
     /** @var array<string, mixed>|null */
     public ?array $data = [];
+
+    /** Aplikasi yang dikelola halaman ini; menu "JAMO Apps" menggantinya. */
+    protected static string $mobileApp = 'lumina';
+
+    public function boot(): void
+    {
+        CurrentApp::set(static::$mobileApp);
+    }
 
     public function mount(): void
     {
@@ -124,7 +133,7 @@ class BrandSettings extends Page
             ]);
 
             // Penerima "sesama bank" ikut berganti nama agar transfer internal tetap dikenali.
-            if ($newName !== $oldName) {
+            if ($newName !== $oldName && CurrentApp::is(CurrentApp::DEFAULT)) {
                 Payee::query()->where('bank', $oldName)->update(['bank' => $newName]);
             }
         });

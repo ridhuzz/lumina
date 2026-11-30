@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\CurrentApp;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -13,9 +14,11 @@ use Illuminate\Support\Str;
  * Modul "Menu Utama" di beranda aplikasi: ikon, nama, dan ID modul.
  * Modul nonaktif tetap tampil, tetapi tidak bisa dibuka.
  */
-#[Fillable(['code', 'name', 'name_en', 'icon', 'icon_path', 'badge', 'badge_en', 'sort_order', 'is_active'])]
+#[Fillable(['app', 'code', 'name', 'name_en', 'icon', 'icon_path', 'badge', 'badge_en', 'sort_order', 'is_active'])]
 class Module extends Model
 {
+    use Concerns\BelongsToApp;
+
     public const DISK = 'local';
 
     public const DIRECTORY = 'modules';
@@ -53,6 +56,50 @@ class Module extends Model
         'statement' => 'e-Statement',
         'qris' => 'QRIS',
     ];
+
+    /** Ikon bawaan yang dikenal aplikasi JAMO (dipakai Modul Menu dan Modul Depan). */
+    public const JAMO_ICONS = [
+        'claim' => 'Klaim (uang keluar)',
+        'history' => 'Riwayat (jam)',
+        'statement' => 'Laporan (dokumen)',
+        'card' => 'Kartu peserta (kartu identitas)',
+        'pension' => 'Pensiun (lansia)',
+        'accident' => 'Kecelakaan kerja (medis)',
+        'life' => 'Kematian / santunan (hati)',
+        'jobloss' => 'Kehilangan pekerjaan (tas kerja)',
+        'payment' => 'Bayar iuran (struk)',
+        'simulation' => 'Simulasi (kalkulator)',
+        'profile' => 'Data peserta (orang)',
+        'office' => 'Kantor cabang (lokasi)',
+        'housing' => 'Perumahan (rumah)',
+        'scholarship' => 'Beasiswa (topi wisuda)',
+        'support' => 'Pengaduan (headset)',
+        'promo' => 'Promo (label harga)',
+        'register' => 'Pendaftaran (tambah orang)',
+        'track' => 'Lacak (kaca pembesar)',
+        'info' => 'Informasi (i)',
+        'more' => 'Lainnya (kotak-kotak)',
+    ];
+
+    /** ID modul JAMO yang sudah punya halaman di aplikasi (ID => halaman). */
+    public const JAMO_APP_PAGES = [
+        'klaim' => 'Klaim JHT',
+        'riwayat' => 'Riwayat Saldo',
+        'laporan' => 'Laporan Saldo',
+        'kartu' => 'Kartu Digital',
+    ];
+
+    /** Ikon bawaan untuk aplikasi yang sedang dikelola. */
+    public static function icons(): array
+    {
+        return CurrentApp::is('jamo') ? self::JAMO_ICONS : self::ICONS;
+    }
+
+    /** Halaman aplikasi untuk aplikasi yang sedang dikelola. */
+    public static function appPages(): array
+    {
+        return CurrentApp::is('jamo') ? self::JAMO_APP_PAGES : self::APP_PAGES;
+    }
 
     protected function casts(): array
     {
@@ -142,7 +189,7 @@ class Module extends Model
 
     public function hasAppPage(): bool
     {
-        return array_key_exists($this->code, self::APP_PAGES);
+        return array_key_exists($this->code, self::appPages());
     }
 
     /** Path ikon unggahan relatif terhadap base URL API; null = ikon bawaan. */

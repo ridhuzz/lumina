@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\CurrentApp;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -12,9 +13,11 @@ use Illuminate\Support\Facades\Storage;
  * tombol Login dan kartu "Layanan Lain" di bawahnya. Modul nonaktif tidak
  * tampil di aplikasi.
  */
-#[Fillable(['section', 'code', 'name', 'name_en', 'icon', 'icon_path', 'sort_order', 'is_active'])]
+#[Fillable(['app', 'section', 'code', 'name', 'name_en', 'icon', 'icon_path', 'sort_order', 'is_active'])]
 class FrontModule extends Model
 {
+    use Concerns\BelongsToApp;
+
     public const DISK = Module::DISK;
 
     public const DIRECTORY = 'front-modules';
@@ -41,6 +44,12 @@ class FrontModule extends Model
         'products' => 'Produk Bank (gedung bank)',
         'more' => 'Lainnya (kotak-kotak)',
     ];
+
+    /** Ikon bawaan untuk aplikasi yang sedang dikelola. */
+    public static function icons(): array
+    {
+        return CurrentApp::is('jamo') ? Module::JAMO_ICONS : self::ICONS;
+    }
 
     protected function casts(): array
     {

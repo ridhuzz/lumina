@@ -4,12 +4,21 @@ namespace App\Filament\Resources\FrontModules\Pages;
 
 use App\Filament\Resources\FrontModules\FrontModuleResource;
 use App\Models\FrontModule;
+use App\Support\CurrentApp;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ManageRecords;
 
 class ManageFrontModules extends ManageRecords
 {
     protected static string $resource = FrontModuleResource::class;
+
+    /** Aplikasi yang dikelola halaman ini; menu "JAMO Apps" menggantinya. */
+    protected static string $mobileApp = 'lumina';
+
+    public function boot(): void
+    {
+        CurrentApp::set(static::$mobileApp);
+    }
 
     protected function getHeaderActions(): array
     {

@@ -4,12 +4,21 @@ namespace App\Filament\Resources\Banners\Pages;
 
 use App\Filament\Resources\Banners\BannerResource;
 use App\Models\Banner;
+use App\Support\CurrentApp;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ManageRecords;
 
 class ManageBanners extends ManageRecords
 {
     protected static string $resource = BannerResource::class;
+
+    /** Aplikasi yang dikelola halaman ini; menu "JAMO Apps" menggantinya. */
+    protected static string $mobileApp = 'lumina';
+
+    public function boot(): void
+    {
+        CurrentApp::set(static::$mobileApp);
+    }
 
     protected function getHeaderActions(): array
     {

@@ -11,9 +11,11 @@ use Illuminate\Support\Facades\Storage;
  * Banner promo yang dikelola admin. Gambar disimpan privat dan disajikan lewat
  * GET /api/banners/{id}/image, jadi bisa dibuka dari IP/hosting mana pun.
  */
-#[Fillable(['placement', 'title', 'image_path', 'link_url', 'sort_order', 'is_active', 'starts_at', 'ends_at'])]
+#[Fillable(['app', 'placement', 'title', 'image_path', 'link_url', 'sort_order', 'is_active', 'starts_at', 'ends_at'])]
 class Banner extends Model
 {
+    use Concerns\BelongsToApp;
+
     public const DISK = 'local';
 
     public const DIRECTORY = 'banners';

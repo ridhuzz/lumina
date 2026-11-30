@@ -5,6 +5,7 @@ namespace App\Filament\Resources\FrontModules;
 use App\Filament\Resources\FrontModules\Pages\ManageFrontModules;
 use App\Models\FrontModule;
 use App\Models\Module;
+use App\Support\CurrentApp;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -61,7 +62,7 @@ class FrontModuleResource extends Resource
                     ->alphaDash()
                     ->unique(
                         ignoreRecord: true,
-                        modifyRuleUsing: fn (Unique $rule, Get $get): Unique => $rule->where('section', $get('section')),
+                        modifyRuleUsing: fn (Unique $rule, Get $get): Unique => $rule->where('section', $get('section'))->where('app', CurrentApp::get()),
                     ),
                 TextInput::make('name')
                     ->label('Nama modul')
@@ -75,7 +76,7 @@ class FrontModuleResource extends Resource
                 Select::make('icon')
                     ->label('Ikon bawaan')
                     ->helperText('Dipakai bila tidak ada ikon unggahan.')
-                    ->options(FrontModule::ICONS)
+                    ->options(FrontModule::icons())
                     ->required()
                     ->native(false),
                 FileUpload::make('icon_path')
@@ -141,7 +142,7 @@ class FrontModuleResource extends Resource
                     ->placeholder('Bawaan'),
                 TextColumn::make('icon')
                     ->label('Ikon bawaan')
-                    ->formatStateUsing(fn (string $state): string => FrontModule::ICONS[$state] ?? $state)
+                    ->formatStateUsing(fn (string $state): string => FrontModule::icons()[$state] ?? $state)
                     ->color('gray')
                     ->toggleable(isToggledHiddenByDefault: true),
                 ToggleColumn::make('is_active')

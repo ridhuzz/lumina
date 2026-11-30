@@ -29,7 +29,7 @@ class FrontModuleController extends Controller
     /** GET /api/front-modules/{id}/icon — ikon unggahan modul aktif. */
     public function icon(int $id): StreamedResponse
     {
-        $module = FrontModule::query()->where('is_active', true)->find($id);
+        $module = FrontModule::anyApp()->where('is_active', true)->find($id);
         abort_unless(
             $module && $module->icon_path && Storage::disk(FrontModule::DISK)->exists($module->icon_path),
             404

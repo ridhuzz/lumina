@@ -7,6 +7,7 @@ use App\Http\Resources\TransactionResource;
 use App\Models\Account;
 use App\Models\Setting;
 use App\Models\Transaction;
+use App\Support\CurrentApp;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -48,7 +49,7 @@ class TransferController extends Controller
 
         // Bank internal = nama aplikasi (menu Identitas Aplikasi): transfer ke bank ini
         // langsung mengkredit rekening tujuan.
-        $internal = $data['bank'] === Setting::appName();
+        $internal = $data['bank'] === Setting::appName(CurrentApp::DEFAULT);
         $fee = $internal ? '0.00' : self::EXTERNAL_FEE;
 
         if ($internal && $data['number'] === $sender->number) {

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Modules;
 
 use App\Filament\Resources\Modules\Pages\ManageModules;
 use App\Models\Module;
+use App\Support\CurrentApp;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -18,6 +19,7 @@ use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
+use Illuminate\Validation\Rules\Unique;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 /**
@@ -46,12 +48,16 @@ class ModuleResource extends Resource
                 TextInput::make('code')
                     ->label('ID modul')
                     ->helperText('Huruf kecil, angka, - atau _. ID yang sudah punya halaman di aplikasi: '
-                        .collect(Module::APP_PAGES)->map(fn ($page, $id) => "{$id} ({$page})")->join(', ')
+                        .collect(Module::appPages())->map(fn ($page, $id) => "{$id} ({$page})")->join(', ')
                         .'. ID lain tampil tetapi belum bisa dibuka.')
                     ->required()
                     ->maxLength(40)
                     ->alphaDash()
-                    ->unique(ignoreRecord: true),
+                    // Unik per aplikasi: Lumina dan JAMO boleh punya ID yang sama.
+                    ->unique(
+                        ignoreRecord: true,
+                        modifyRuleUsing: fn (Unique $rule) => $rule->where('app', CurrentApp::get()),
+                    ),
                 TextInput::make('name')
                     ->label('Nama modul')
                     ->helperText('Tampil di bawah ikon.')
@@ -64,7 +70,7 @@ class ModuleResource extends Resource
                 Select::make('icon')
                     ->label('Ikon bawaan')
                     ->helperText('Dipakai bila tidak ada ikon unggahan.')
-                    ->options(Module::ICONS)
+                    ->options(Module::icons())
                     ->required()
                     ->native(false),
                 FileUpload::make('icon_path')
@@ -134,12 +140,12 @@ class ModuleResource extends Resource
                     ->placeholder('Bawaan'),
                 TextColumn::make('icon')
                     ->label('Ikon bawaan')
-                    ->formatStateUsing(fn (string $state): string => Module::ICONS[$state] ?? $state)
+                    ->formatStateUsing(fn (string $state): string => Module::icons()[$state] ?? $state)
                     ->color('gray')
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('app_page')
                     ->label('Halaman di app')
-                    ->state(fn (Module $r): string => Module::APP_PAGES[$r->code] ?? 'Belum ada')
+                    ->state(fn (Module $r): string => Module::appPages()[$r->code] ?? 'Belum ada')
                     ->badge()
                     ->color(fn (Module $r): string => $r->hasAppPage() ? 'success' : 'gray'),
                 ToggleColumn::make('is_active')
