@@ -74,7 +74,8 @@ class Module extends Model
         'housing' => 'Perumahan (rumah)',
         'scholarship' => 'Beasiswa (topi wisuda)',
         'support' => 'Pengaduan (headset)',
-        'promo' => 'Promo (label harga)',
+        'promo' => 'Promo (kupon)',
+        'partner' => 'Mitra (toko)',
         'register' => 'Pendaftaran (tambah orang)',
         'track' => 'Lacak (kaca pembesar)',
         'info' => 'Informasi (i)',
@@ -85,7 +86,7 @@ class Module extends Model
     public const JAMO_APP_PAGES = [
         'klaim' => 'Klaim JHT',
         'riwayat' => 'Riwayat Saldo',
-        'laporan' => 'Laporan Saldo',
+        'laporan' => 'Pelaporan / Laporan Saldo',
         'kartu' => 'Kartu Digital',
     ];
 

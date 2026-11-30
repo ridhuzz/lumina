@@ -34,17 +34,18 @@ return new class extends Migration
 
         $modules = [
             // [code, name, name_en, icon, badge, badge_en, aktif]
+            // Delapan pertama mengikuti urutan "Layanan Lainnya" di beranda.
+            ['iuran', 'Pembayaran Iuran', 'Pay Contribution', 'payment', null, null, false],
+            ['promo', 'Promo', 'Promo', 'promo', null, null, false],
+            ['pengkinian', 'Pengkinian Data', 'Update Data', 'profile', null, null, false],
+            ['mitra', 'Mitra', 'Partners', 'partner', null, null, false],
+            ['info', 'Info Program', 'Program Info', 'info', null, null, false],
+            ['laporan', 'Pelaporan', 'Reports', 'statement', null, null, true],
+            ['kantor', 'Kantor Cabang', 'Branch Office', 'office', null, null, false],
+            ['pengaduan', 'Pengaduan', 'Complaints', 'support', null, null, false],
             ['klaim', 'Klaim JHT', 'JHT Claim', 'claim', null, null, true],
             ['riwayat', 'Riwayat Saldo', 'Balance History', 'history', null, null, true],
-            ['laporan', 'Laporan Saldo', 'Balance Report', 'statement', null, null, true],
             ['kartu', 'Kartu Digital', 'Digital Card', 'card', null, null, true],
-            ['jp', 'Jaminan Pensiun', 'Pension', 'pension', null, null, false],
-            ['jkk', 'Kecelakaan Kerja', 'Work Accident', 'accident', null, null, false],
-            ['jkm', 'Jaminan Kematian', 'Death Benefit', 'life', null, null, false],
-            ['jkp', 'Kehilangan Pekerjaan', 'Job Loss', 'jobloss', 'BARU', 'NEW', false],
-            ['iuran', 'Bayar Iuran', 'Pay Contribution', 'payment', null, null, false],
-            ['simulasi', 'Simulasi Saldo', 'Balance Simulator', 'simulation', null, null, false],
-            ['pengkinian', 'Pengkinian Data', 'Update Data', 'profile', 'BARU', 'NEW', false],
             ['lainnya', 'Lainnya', 'More', 'more', null, null, false],
         ];
         DB::table('modules')->insert(array_map(fn (array $r, int $i): array => [
