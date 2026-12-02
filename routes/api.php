@@ -14,12 +14,13 @@ use Illuminate\Support\Facades\Route;
 
 /*
 | Lumina API — semua route berawalan /api.
-| Login dibatasi 10 percobaan/menit per IP agar PIN tidak bisa ditebak beruntun.
+| Login TIDAK dibatasi (aplikasi demo untuk tugas akhir): login biometrik
+| berulang tidak pernah kena "Too Many Attempts".
 */
 
 Route::get('/health', fn () => ['status' => 'ok', 'app' => config('app.name')]);
 
-Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+Route::post('/auth/login', [AuthController::class, 'login']);
 
 // Identitas aplikasi & banner promo (publik: tampil sebelum nasabah masuk).
 Route::middleware('throttle:120,1')->group(function () {
