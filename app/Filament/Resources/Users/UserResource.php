@@ -7,6 +7,7 @@ use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Filament\Resources\Users\Pages\ViewUser;
 use App\Filament\Resources\Users\RelationManagers\AccountsRelationManager;
+use App\Filament\Resources\Users\RelationManagers\CardsRelationManager;
 use App\Filament\Resources\Users\RelationManagers\PayeesRelationManager;
 use App\Filament\Resources\Users\RelationManagers\StatementsRelationManager;
 use App\Filament\Resources\Users\RelationManagers\TransactionsRelationManager;
@@ -23,7 +24,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Nasabah (user non-admin). Pintu masuk semua data: pilih nasabah, lalu di
- * halaman detailnya ada tab Rekening, Mutasi, e-Statement, dan Penerima tersimpan.
+ * halaman detailnya ada tab Rekening, Mutasi, e-Statement, Kartu, dan Penerima tersimpan.
  */
 class UserResource extends Resource
 {
@@ -68,6 +69,7 @@ class UserResource extends Resource
             AccountsRelationManager::class,
             TransactionsRelationManager::class,
             StatementsRelationManager::class,
+            CardsRelationManager::class,
             PayeesRelationManager::class,
         ];
     }

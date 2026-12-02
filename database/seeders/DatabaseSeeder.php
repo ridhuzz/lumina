@@ -52,6 +52,15 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Dewi Anjani', 'bank' => 'Lumina', 'number' => '8820077310'],
         ]);
 
+        // Kartu contoh (tanpa gambar unggahan: aplikasi memakai gambar bawaan).
+        $andra->cards()->create([
+            'type' => 'Debit Platinum',
+            'number' => '5260512345678849',
+            'exp_month' => 8,
+            'exp_year' => now()->year + 3,
+            'holder_name' => 'ANDRA SAPUTRA',
+        ]);
+
         $account = $andra->account;
         $history = [
             ['Gaji Bulanan', 'Pemasukan', '9500000', 'in', 'Payroll PT Cahaya', now()->subDays(2)],

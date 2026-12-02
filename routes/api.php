@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\AppConfigController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BannerController;
+use App\Http\Controllers\Api\CardController;
 use App\Http\Controllers\Api\FrontModuleController;
 use App\Http\Controllers\Api\HomeWidgetsController;
 use App\Http\Controllers\Api\ModuleIconController;
@@ -35,6 +36,9 @@ Route::middleware('throttle:120,1')->group(function () {
     // Modul halaman depan (akses cepat & Layanan Lain) dan ikon unggahannya.
     Route::get('/front-menu', [FrontModuleController::class, 'index']);
     Route::get('/front-modules/{id}/icon', [FrontModuleController::class, 'icon'])->whereNumber('id');
+
+    // Gambar kartu nasabah (hanya gambarnya; datanya lewat /cards yang butuh login).
+    Route::get('/cards/{id}/image', [CardController::class, 'image'])->whereNumber('id');
 });
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -43,6 +47,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/accounts/me', [AccountController::class, 'me']);
     Route::get('/payees', [AccountController::class, 'payees']);
     Route::get('/transactions', [AccountController::class, 'transactions']);
+    Route::get('/cards', [CardController::class, 'index']);
 
     // Widget beranda & cek penerima (dipakai aplikasi Kiki).
     Route::get('/menu', [HomeWidgetsController::class, 'menu']);

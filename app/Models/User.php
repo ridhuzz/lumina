@@ -80,4 +80,10 @@ class User extends Authenticatable implements FilamentUser
     {
         return $this->hasMany(Payee::class);
     }
+
+    /** Kartu debit/kredit nasabah (tab "Kartu"). */
+    public function cards(): HasMany
+    {
+        return $this->hasMany(Card::class);
+    }
 }
