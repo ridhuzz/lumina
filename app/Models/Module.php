@@ -68,6 +68,9 @@ class Module extends Model
         'life' => 'Kematian / santunan (hati)',
         'jobloss' => 'Kehilangan pekerjaan (tas kerja)',
         'payment' => 'Bayar iuran (struk)',
+        'wallet' => 'Saldo (dompet)',
+        'video' => 'Video (layar putar)',
+        'fund' => 'Dana (tangan memberi)',
         'simulation' => 'Simulasi (kalkulator)',
         'profile' => 'Data peserta (orang)',
         'office' => 'Kantor cabang (lokasi)',
@@ -84,10 +87,12 @@ class Module extends Model
 
     /** ID modul JAMO yang sudah punya halaman di aplikasi (ID => halaman). */
     public const JAMO_APP_PAGES = [
+        'info' => 'Daftar Program',
         'klaim' => 'Klaim JHT',
         'riwayat' => 'Riwayat Saldo',
         'laporan' => 'Pelaporan / Laporan Saldo',
         'kartu' => 'Kartu Digital',
+        'bantuan' => 'Bantuan / Kontak',
     ];
 
     /** Ikon bawaan untuk aplikasi yang sedang dikelola. */

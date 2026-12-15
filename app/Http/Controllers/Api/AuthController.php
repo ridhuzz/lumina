@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\CurrentApp;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -17,12 +18,17 @@ class AuthController extends Controller
     public function login(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'username' => ['required', 'string', 'max:50'],
+            'username' => ['required', 'string', 'max:255'],
             'pin' => ['required', 'digits:6'],
             'device_name' => ['nullable', 'string', 'max:100'],
         ]);
 
-        $user = User::customers()->where('username', strtolower(trim($data['username'])))->first();
+        // "username" boleh berisi user ID atau email. Yang dicari hanya user milik
+        // aplikasi yang sedang dilayani: nasabah bank tidak bisa masuk JAMO, dan sebaliknya.
+        $login = strtolower(trim($data['username']));
+        $user = User::customers()->ofApp(CurrentApp::get())
+            ->where(str_contains($login, '@') ? 'email' : 'username', $login)
+            ->first();
 
         // Pesan sama untuk user tidak ada / PIN salah, agar tidak membocorkan user ID yang valid.
         if (! $user || ! Hash::check($data['pin'], $user->pin)) {

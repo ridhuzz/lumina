@@ -15,6 +15,7 @@ use App\Filament\Resources\Users\Schemas\UserForm;
 use App\Filament\Resources\Users\Schemas\UserInfolist;
 use App\Filament\Resources\Users\Tables\UsersTable;
 use App\Models\User;
+use App\Support\CurrentApp;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -23,7 +24,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Nasabah (user non-admin). Pintu masuk semua data: pilih nasabah, lalu di
+ * Nasabah bank (user non-admin milik aplikasi Lumina). Pintu masuk semua data: pilih nasabah, lalu di
  * halaman detailnya ada tab Rekening, Mutasi, e-Statement, Kartu, dan Penerima tersimpan.
  */
 class UserResource extends Resource
@@ -42,10 +43,10 @@ class UserResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
-    /** Admin tidak ikut tampil di daftar nasabah. */
+    /** Hanya nasabah bank: admin dan peserta JAMO (menu "JAMO Apps") tidak ikut. */
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->customers()->with('account');
+        return parent::getEloquentQuery()->customers()->ofApp(CurrentApp::DEFAULT)->with('account');
     }
 
     public static function form(Schema $schema): Schema

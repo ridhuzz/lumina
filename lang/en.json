@@ -7,6 +7,7 @@
     "Tidak bisa transfer ke rekening sendiri.": "You cannot transfer to your own account.",
     "Saldo tidak cukup.": "Insufficient balance.",
     "E-statement tidak ditemukan.": "E-statement not found.",
+    "Laporan tidak ditemukan.": "Report not found.",
     "Arah transaksi tidak valid.": "Invalid transaction direction.",
     "Nominal harus lebih dari 0.": "Amount must be greater than 0.",
     "Saldo tidak cukup untuk penarikan ini.": "Insufficient balance for this withdrawal."

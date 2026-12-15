@@ -4,8 +4,9 @@ namespace App\Support;
 
 /**
  * Aplikasi mobile yang sedang dilayani. Satu backend dipakai beberapa
- * aplikasi (Lumina, JAMO): data nasabah sama, tetapi identitas, modul menu,
- * modul depan, dan banner dipisah per aplikasi.
+ * aplikasi (Lumina, JAMO): identitas, modul menu, modul depan, banner, dan
+ * penggunanya (nasabah bank vs peserta JAMO, kolom users.app) dipisah per
+ * aplikasi.
  *
  * API: dari header X-App (lihat SetAppFromHeader). Panel admin: halaman
  * menu "JAMO Apps" memilih 'jamo', halaman lain 'lumina'.

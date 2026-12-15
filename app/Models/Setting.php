@@ -38,7 +38,23 @@ class Setting extends Model
         'company_name' => 'Lumina Digital',
         'logo_path' => null,
         'logo_white_path' => null,
+        // Kartu digital (aplikasi JAMO, halaman "Kartu Digital").
+        'card_bg_path' => null,
+        'card_icon_path' => null,
+        'card_title' => 'KARTU PESERTA',
+        'card_text_color' => '#1A1A1A',
+        'card_fields' => 'name,number,joined_at',
+        'card_show_qr' => '1',
     ];
+
+    /** Data nasabah yang bisa ditampilkan di kartu digital (kode => label). */
+    public const CARD_FIELDS = [
+        'name' => 'Nama peserta',
+        'number' => 'No. KPJ',
+        'joined_at' => 'Tanggal terdaftar',
+    ];
+
+    public const CARD_MAX_KB = 2048;
 
     /** Nilai bawaan aplikasi selain Lumina (menimpa DEFAULTS). */
     public const APP_DEFAULTS = [
@@ -126,5 +142,24 @@ class Setting extends Model
         $path = static::logoPath($key, $app);
 
         return $path ? substr(md5($path), 0, 8) : null;
+    }
+
+    /**
+     * Pengaturan kartu digital untuk aplikasi: judul, warna teks, data yang
+     * ditampilkan (urut sesuai CARD_FIELDS), dan tampil tidaknya QR.
+     *
+     * @return array{title: string, text_color: string, fields: list<string>, show_qr: bool}
+     */
+    public static function card(?string $app = null): array
+    {
+        $chosen = array_filter(array_map('trim', explode(',', (string) static::get('card_fields', $app))));
+        $color = (string) static::get('card_text_color', $app);
+
+        return [
+            'title' => trim((string) static::get('card_title', $app)),
+            'text_color' => preg_match('/^#[0-9A-Fa-f]{6}$/', $color) ? strtoupper($color) : self::DEFAULTS['card_text_color'],
+            'fields' => array_values(array_intersect(array_keys(self::CARD_FIELDS), $chosen)),
+            'show_qr' => static::get('card_show_qr', $app) === '1',
+        ];
     }
 }

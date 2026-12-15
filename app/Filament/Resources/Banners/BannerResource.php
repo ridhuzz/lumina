@@ -109,6 +109,7 @@ class BannerResource extends Resource
                     ->color(fn (string $state): string => match ($state) {
                         'welcome' => 'info',
                         'home_info' => 'warning',
+                        'home_popup' => 'danger',
                         default => 'success',
                     }),
                 TextColumn::make('period')

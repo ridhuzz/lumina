@@ -15,6 +15,9 @@ class AccountResource extends JsonResource
             'number' => $this->number,
             'type' => $this->type,
             'balance' => (float) $this->balance,
+            // Identitas untuk halaman Profil; null bila belum diisi admin.
+            'id_number' => $this->user->id_number,
+            'phone' => $this->user->phone,
         ];
     }
 }

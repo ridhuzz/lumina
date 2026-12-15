@@ -17,7 +17,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'username', 'email', 'password', 'pin', 'is_admin'])]
+#[Fillable(['app', 'name', 'username', 'email', 'id_number', 'phone', 'password', 'pin', 'is_admin'])]
 #[Hidden(['password', 'pin', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser
 {
@@ -49,6 +49,15 @@ class User extends Authenticatable implements FilamentUser
     public function scopeCustomers(Builder $query): Builder
     {
         return $query->where('is_admin', false);
+    }
+
+    /**
+     * Filter per aplikasi: 'lumina' = nasabah bank, 'jamo' = peserta jaminan
+     * tenaga kerja. Tiap user hanya milik satu aplikasi.
+     */
+    public function scopeOfApp(Builder $query, string $app): Builder
+    {
+        return $query->where('app', $app);
     }
 
     /** Rekening utama nasabah. */
@@ -85,5 +94,17 @@ class User extends Authenticatable implements FilamentUser
     public function cards(): HasMany
     {
         return $this->hasMany(Card::class);
+    }
+
+    /** Kepesertaan program jaminan sosial (tab "Kepesertaan", aplikasi JAMO). */
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(Membership::class);
+    }
+
+    /** Laporan tahunan (RSJHT) semua kepesertaan nasabah (tab "Laporan Tahunan"). */
+    public function yearlyStatements(): HasManyThrough
+    {
+        return $this->hasManyThrough(YearlyStatement::class, Membership::class);
     }
 }

@@ -63,7 +63,7 @@ class AdminPanelTest extends TestCase
         $this->actingAs($this->admin);
 
         Livewire::test(ListUsers::class)
-            ->assertCanSeeTableRecords(User::customers()->get())
+            ->assertCanSeeTableRecords(User::customers()->ofApp('lumina')->get())
             ->assertCanNotSeeTableRecords([$this->admin]);
     }
 

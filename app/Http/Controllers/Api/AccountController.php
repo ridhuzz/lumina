@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AccountResource;
+use App\Http\Resources\MembershipResource;
 use App\Http\Resources\PayeeResource;
 use App\Http\Resources\TransactionResource;
 use Illuminate\Http\Request;
@@ -38,6 +39,14 @@ class AccountController extends Controller
                 ->orderByDesc('id')
                 ->limit(100)
                 ->get()
+        );
+    }
+
+    /** GET /api/memberships — semua kepesertaan nasabah: yang aktif dulu, lalu nonaktif. */
+    public function memberships(Request $request): AnonymousResourceCollection
+    {
+        return MembershipResource::collection(
+            $request->user()->memberships()->orderByDesc('is_active')->orderBy('id')->get()
         );
     }
 }

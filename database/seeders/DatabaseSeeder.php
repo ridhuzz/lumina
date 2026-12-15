@@ -2,7 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Filament\Resources\Jamo\Members\JamoMemberResource;
 use App\Models\Account;
+use App\Models\Membership;
 use App\Models\Statement;
 use App\Models\User;
 use App\Support\StatementPdf;
@@ -33,6 +35,8 @@ class DatabaseSeeder extends Seeder
             pin: '123456',
             number: '8820031475',
             balance: '12750000.00',
+            idNumber: '3174051203900001',
+            phone: '081234567890',
         );
 
         // Nasabah kedua: tujuan transfer sesama Lumina (saldonya ikut bertambah).
@@ -43,6 +47,8 @@ class DatabaseSeeder extends Seeder
             pin: '654321',
             number: '8820049912',
             balance: '3200000.00',
+            idNumber: '3273064507920002',
+            phone: '081298765432',
         );
 
         $andra->payees()->createMany([
@@ -60,6 +66,27 @@ class DatabaseSeeder extends Seeder
             'exp_year' => now()->year + 3,
             'holder_name' => 'ANDRA SAPUTRA',
         ]);
+
+        // Peserta JAMO contoh (terpisah dari nasabah bank): login andra@jamo.test, 123456.
+        $peserta = JamoMemberResource::createMember([
+            'name' => 'Andra Saputra',
+            'email' => 'andra@jamo.test',
+            'id_number' => '3174051203900001',
+            'phone' => '081234567890',
+            'pin' => '123456',
+        ]);
+
+        // Kepesertaan contoh: satu aktif, dua nonaktif.
+        foreach (Membership::SAMPLES as [$number, $company, $active]) {
+            $peserta->memberships()->create([
+                'type' => 'Penerima Upah',
+                'number' => $number,
+                'company' => $company,
+                'is_active' => $active,
+                // Hanya kepesertaan aktif yang punya rincian (halaman Cek Saldo).
+                ...($active ? [...Membership::sampleDetails(), ...Membership::SAMPLE_BALANCE, ...Membership::sampleCompany()] : []),
+            ]);
+        }
 
         $account = $andra->account;
         $history = [
@@ -148,11 +175,15 @@ class DatabaseSeeder extends Seeder
         string $pin,
         string $number,
         string $balance,
+        ?string $idNumber = null,
+        ?string $phone = null,
     ): User {
         $user = User::create([
             'name' => $name,
             'username' => $username,
             'email' => $email,
+            'id_number' => $idNumber,
+            'phone' => $phone,
             'password' => Str::random(32), // login aplikasi memakai PIN, bukan password
             'pin' => $pin,
         ]);

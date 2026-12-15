@@ -27,6 +27,7 @@ class Banner extends Model
         'welcome' => 'Halaman login (sebelum masuk)',
         'home' => 'Beranda atas (di atas Menu Utama)',
         'home_info' => 'Beranda bawah (info, di bawah NFC Pay)',
+        'home_popup' => 'Pop-up beranda (pemberitahuan setelah masuk)',
     ];
 
     /** Nama singkat posisi, untuk tabel admin. */
@@ -34,6 +35,7 @@ class Banner extends Model
         'welcome' => 'Halaman login',
         'home' => 'Beranda atas',
         'home_info' => 'Beranda bawah',
+        'home_popup' => 'Pop-up beranda',
     ];
 
     /** Ukuran gambar yang disarankan per posisi. */
@@ -41,6 +43,7 @@ class Banner extends Model
         'welcome' => '1200 × 500 px (rasio 12:5)',
         'home' => '1200 × 240 px (rasio 5:1)',
         'home_info' => '1200 × 400 px (rasio 3:1)',
+        'home_popup' => '900 × 1200 px (rasio 3:4, tegak)',
     ];
 
     protected function casts(): array

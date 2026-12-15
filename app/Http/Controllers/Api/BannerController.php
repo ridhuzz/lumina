@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /** Banner promo untuk aplikasi. Publik (tanpa token): banner login tampil sebelum masuk. */
 class BannerController extends Controller
 {
-    /** GET /api/banners?placement=welcome|home */
+    /** GET /api/banners?placement=welcome|home|home_info|home_popup */
     public function index(Request $request): JsonResponse
     {
         $data = $request->validate([
