@@ -14,6 +14,7 @@ class MembershipResource extends JsonResource
             'id' => $this->id,
             'type' => $this->type,
             'number' => $this->number,
+            'card_number' => $this->card_number,
             'company' => $this->company,
             'employee_count' => $this->employee_count,
             'is_active' => $this->is_active,

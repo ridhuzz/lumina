@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * (Kartu Digital Anda dan Cek Saldo), baik yang aktif maupun nonaktif.
  */
 #[Fillable([
-    'user_id', 'type', 'number', 'company', 'employee_count', 'is_active', 'jht_balance', 'joined_at',
+    'user_id', 'type', 'number', 'card_number', 'company', 'employee_count', 'is_active', 'jht_balance', 'joined_at',
     'last_contribution_period',
     'last_wage', 'last_contribution_at', 'retirement_date',
     'jp_months', 'jkp_started_at', 'jkp_months', 'programs',
@@ -101,8 +101,38 @@ class Membership extends Model
 
     protected static function booted(): void
     {
+        // Nomor kartu dibuat otomatis dari No. KPJ bila dikosongkan admin.
+        static::saving(function (Membership $m): void {
+            if (blank($m->card_number) && filled($m->number)) {
+                $m->card_number = static::defaultCardNumber($m->number);
+            }
+        });
+
         // Dihapus satu per satu supaya file PDF-nya ikut terbuang.
         static::deleting(fn (Membership $m) => $m->yearlyStatements->each->delete());
+    }
+
+    /**
+     * Nomor kartu 16 digit (dikelompokkan empat-empat) dari No. KPJ. Rumusnya
+     * sama dengan aplikasi, jadi kartu lama tetap bernomor sama.
+     */
+    public static function defaultCardNumber(string $kpj): string
+    {
+        $h = 0x2545F491;
+        foreach (str_split($kpj) as $c) {
+            $h = ($h * 31 + ord($c)) & 0x7FFFFFFF;
+        }
+        $out = '';
+        for ($i = 0; $i < 16; $i++) {
+            $h = ($h * 1103515245 + 12345) & 0x7FFFFFFF;
+            $d = ($h >> 16) % 10;
+            $out .= ($i === 0 && $d === 0) ? '3' : (string) $d;
+            if ($i % 4 === 3 && $i < 15) {
+                $out .= ' ';
+            }
+        }
+
+        return $out;
     }
 
     /**

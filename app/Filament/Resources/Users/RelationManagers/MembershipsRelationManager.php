@@ -54,6 +54,16 @@ class MembershipsRelationManager extends RelationManager
                             ->regex('/^\d{8,20}$/')
                             ->validationMessages(['regex' => 'No. KPJ harus 8–20 digit angka.'])
                             ->unique(ignoreRecord: true),
+                        TextInput::make('card_number')
+                            ->label('Nomor kartu (opsional)')
+                            ->helperText('16 digit untuk kartu digital. Kosongkan untuk dibuat otomatis dari No. KPJ.')
+                            ->regex('/^\d{4} \d{4} \d{4} \d{4}$|^\d{16}$/')
+                            ->validationMessages(['regex' => 'Nomor kartu harus 16 digit.'])
+                            ->dehydrateStateUsing(function (?string $state): ?string {
+                                $digits = preg_replace('/\D/', '', (string) $state);
+
+                                return strlen($digits) === 16 ? trim(chunk_split($digits, 4, ' ')) : null;
+                            }),
                         TextInput::make('type')
                             ->label('Segmen peserta')
                             ->helperText('Mis. Penerima Upah.')
@@ -126,6 +136,7 @@ class MembershipsRelationManager extends RelationManager
             ->recordTitleAttribute('number')
             ->columns([
                 TextColumn::make('number')->label('No. KPJ')->fontFamily('mono')->copyable(),
+                TextColumn::make('card_number')->label('Nomor kartu')->fontFamily('mono')->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('type')->label('Segmen')->searchable(),
                 TextColumn::make('company')->label('Perusahaan')->placeholder('—'),
                 TextColumn::make('programs')->label('Program')->badge()->placeholder('—'),

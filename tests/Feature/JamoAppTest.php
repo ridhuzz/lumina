@@ -14,6 +14,7 @@ use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Filament\Resources\Users\RelationManagers\MembershipsRelationManager;
 use App\Filament\Resources\Users\RelationManagers\YearlyStatementsRelationManager;
 use App\Models\Banner;
+use App\Models\Membership;
 use App\Models\Module;
 use App\Models\Setting;
 use App\Models\User;
@@ -312,6 +313,34 @@ class JamoAppTest extends TestCase
             ->assertHasNoFormErrors();
         $this->assertSame('1250000.00', $nonaktif->refresh()->jht_balance);
         $this->assertSame('2015-06-01', $nonaktif->joined_at->toDateString());
+    }
+
+    public function test_nomor_kartu_disimpan_di_kepesertaan(): void
+    {
+        $user = $this->peserta();
+        $this->actingAs($user, 'sanctum');
+        // Kepesertaan lama otomatis bernomor sama dengan yang tampil di aplikasi.
+        $this->getJson('/api/memberships')->assertOk()
+            ->assertJsonPath('data.0.card_number', Membership::defaultCardNumber('24077891166'));
+
+        // Admin mengisi nomor kartu sendiri; disimpan dikelompokkan empat-empat.
+        $this->actingAs($this->admin());
+        $aktif = $user->memberships()->where('number', '24077891166')->firstOrFail();
+        $tab = fn () => Livewire::test(MembershipsRelationManager::class, [
+            'ownerRecord' => $user, 'pageClass' => ViewJamoMember::class,
+        ]);
+        $tab()->callAction(TestAction::make('edit')->table($aktif), data: ['card_number' => '1234567812345678'])
+            ->assertHasNoFormErrors();
+        $this->assertSame('1234 5678 1234 5678', $aktif->refresh()->card_number);
+
+        // Nomor kartu salah panjang ditolak.
+        $tab()->callAction(TestAction::make('edit')->table($aktif), data: ['card_number' => '123'])
+            ->assertHasFormErrors(['card_number']);
+
+        // Dikosongkan kembali: dibuat ulang dari No. KPJ.
+        $tab()->callAction(TestAction::make('edit')->table($aktif), data: ['card_number' => ''])
+            ->assertHasNoFormErrors();
+        $this->assertSame(Membership::defaultCardNumber('24077891166'), $aktif->refresh()->card_number);
     }
 
     public function test_laporan_tahunan_pdf_satu_per_tahun_untuk_tiap_no_kpj(): void
